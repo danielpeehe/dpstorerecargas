@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DP Recargas</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c28;--border:#2a2a3a;
+  --text:#f0f0f8;--muted:#7070a0;
+  --claro:#ef4444;--tim:#3b82f6;--vivo:#8b5cf6;
+  --green:#22c55e;--accent:#f59e0b;--wa:#25d366;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;min-height:-webkit-fill-available;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
+.gb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+.gb1{width:500px;height:500px;background:rgba(139,92,246,.08);top:-200px;right:-100px;}
+.gb2{width:400px;height:400px;background:rgba(59,130,246,.06);bottom:0;left:-150px;}
+
+/* ── HEADER ─────────────────────────────────────────────────────────── */
+header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px;
+  padding-top:calc(13px + env(safe-area-inset-top,0px));
+  border-bottom:1px solid var(--border);
+  background:rgba(10,10,15,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:-.5px;}
+.logo span{color:var(--accent);}
+.hright{display:flex;align-items:center;gap:8px;}
+.saldo-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:100px;padding:6px 12px;
+}
+.sv{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;color:var(--green);}
+.btn-pix{
+  background:var(--green);color:#0a1a0a;border:none;
+  border-radius:100px;padding:7px 14px;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.78rem;
+  cursor:pointer;white-space:nowrap;touch-action:manipulation;
+}
+.btn-pix:active{transform:scale(.95);background:#16a34a;}
+
+/* ── MAIN ────────────────────────────────────────────────────────────── */
+main{
+  position:relative;z-index:1;
+  max-width:680px;margin:0 auto;
+  padding:28px 16px calc(100px + env(safe-area-inset-bottom,0px));
+}
+.hero{text-align:center;margin-bottom:28px;}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1.15;margin-bottom:8px;}
+.hero p{color:var(--muted);font-size:.92rem;}
+
+/* ── STEPS ───────────────────────────────────────────────────────────── */
+.steps{display:flex;justify-content:center;margin-bottom:22px;position:relative;}
+.steps::before{content:'';position:absolute;top:15px;left:25%;width:50%;height:1px;background:var(--border);}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative;z-index:1;}
+.sn{width:30px;height:30px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:.75rem;color:var(--muted);transition:all .3s;}
+.step.active .sn{background:var(--accent);border-color:var(--accent);color:#0a0a0f;}
+.step.done .sn{background:var(--green);border-color:var(--green);color:#0a0a0f;}
+.sl{font-size:.67rem;color:var(--muted);}
+.step.active .sl{color:var(--text);}
+
+/* ── PANELS ──────────────────────────────────────────────────────────── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px 18px;display:none;animation:fu .3s ease;}
+.panel.active{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.pt{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:4px;}
+.ps{color:var(--muted);font-size:.84rem;margin-bottom:20px;}
+
+/* ── OPERADORAS ──────────────────────────────────────────────────────── */
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.opc{border:2px solid var(--border);border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2);position:relative;overflow:hidden;touch-action:manipulation;user-select:none;}
+.opc::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s;}
+.opc[data-op="claro"]::before{background:radial-gradient(circle at center,rgba(239,68,68,.12),transparent 70%);}
+.opc[data-op="tim"]::before{background:radial-gradient(circle at center,rgba(59,130,246,.12),transparent 70%);}
+.opc[data-op="vivo"]::before{background:radial-gradient(circle at center,rgba(139,92,246,.12),transparent 70%);}
+.opc:active{transform:scale(.95);}
+.opc.sel::before{opacity:1;}
+.opc[data-op="claro"].sel{border-color:var(--claro);}
+.opc[data-op="tim"].sel{border-color:var(--tim);}
+.opc[data-op="vivo"].sel{border-color:var(--vivo);}
+.ol{width:52px;height:52px;border-radius:12px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;color:#fff;}
+.ol.claro{background:var(--claro)}.ol.tim{background:var(--tim)}.ol.vivo{background:var(--vivo)}
+.on{font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;}
+.od{font-size:.68rem;color:var(--muted);margin-top:2px;}
+
+/* ── PACOTES ─────────────────────────────────────────────────────────── */
+.op-header{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:12px 14px;border-radius:12px;}
+.op-header-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.8rem;color:#fff;flex-shrink:0;}
+.op-header-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;}
+.op-header-sub{font-size:.75rem;color:var(--muted);margin-top:1px;}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.vc{border:2px solid var(--border);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2);position:relative;touch-action:manipulation;user-select:none;}
+.vc:active{transform:scale(.94);}
+.vc.sel{border-color:var(--accent);background:rgba(245,158,11,.08);}
+.vp{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;}
+.vn{font-weight:600;font-size:.78rem;margin-top:3px;color:var(--text);}
+.vb{font-size:.67rem;color:var(--green);margin-top:3px;line-height:1.3;}
+.vbadge{position:absolute;top:-7px;right:-7px;background:var(--accent);color:#0a0a0f;font-size:.54rem;font-weight:700;padding:2px 6px;border-radius:100px;text-transform:uppercase;}
+
+/* ── PHONE ───────────────────────────────────────────────────────────── */
+.pf{display:flex;align-items:center;gap:10px;background:var(--surface2);border:2px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:16px;transition:border-color .2s;}
+.pf:focus-within{border-color:var(--accent);}
+.pf input{background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:1.05rem;flex:1;min-width:0;}
+.pf input::placeholder{color:var(--muted);}
+
+/* ── RESUMO ──────────────────────────────────────────────────────────── */
+.rb{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;}
+.rr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:.87rem;}
+.rr:last-child{border-bottom:none;}
+.rr .rl{color:var(--muted);}
+.rr.rtot .rv{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--green);}
+
+/* ── SUCCESS ─────────────────────────────────────────────────────────── */
+.si{width:70px;height:70px;border-radius:50%;background:rgba(34,197,94,.1);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.8rem;animation:popIn .4s ease;}
+@keyframes popIn{0%{transform:scale(0)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.stit{font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;text-align:center;margin-bottom:6px;}
+.ssub{text-align:center;color:var(--muted);font-size:.87rem;margin-bottom:20px;}
+.sd{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:18px;}
+
+/* ── BUTTONS ─────────────────────────────────────────────────────────── */
+.btn-pri{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:14px;padding:15px;font-family:'Syne',sans-serif;font-weight:700;font-size:.93rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;}
+.btn-pri:active{transform:scale(.98);background:#d97706;}
+.btn-pri:disabled{opacity:.4;cursor:not-allowed;}
+.btn-grn{width:100%;background:var(--green);color:#0a1a0a;border:none;border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:.93rem;cursor:pointer;margin-bottom:10px;touch-action:manipulation;}
+.btn-grn:active{background:#16a34a;transform:scale(.98);}
+.btn-grn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-back{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-family:'DM Sans',sans-serif;font-size:.87rem;cursor:pointer;margin-top:10px;display:flex;align-items:center;gap:6px;touch-action:manipulation;}
+.btn-back:active{color:var(--text);border-color:var(--text);}
+.btn-cancel{width:100%;background:transparent;color:var(--muted);border:none;font-size:.86rem;cursor:pointer;padding:9px;touch-action:manipulation;}
+.btn-wa{
+  width:100%;background:var(--wa);color:#fff;border:none;
+  border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:.93rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  text-decoration:none;touch-action:manipulation;margin-bottom:10px;
+}
+.btn-wa:active{background:#1da851;transform:scale(.98);}
+
+/* ── MODAL ───────────────────────────────────────────────────────────── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.mo.open{display:flex;}
+.md{background:var(--surface);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-width:500px;animation:slideUp .35s cubic-bezier(.32,.72,0,1);max-height:92vh;overflow-y:auto;overscroll-behavior:contain;}
+.mhandle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.md h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;margin-bottom:4px;}
+.msub{color:var(--muted);font-size:.83rem;margin-bottom:18px;}
+
+/* ── PIX ─────────────────────────────────────────────────────────────── */
+.pxs{display:none;}
+.pxs.active{display:block;animation:fu .25s ease;}
+.pvg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.pv{background:var(--surface2);border:2px solid var(--border);border-radius:11px;padding:12px 5px;text-align:center;cursor:pointer;font-size:.88rem;font-weight:500;touch-action:manipulation;}
+.pv:active{transform:scale(.94);}
+.pv.sel{border-color:var(--green);background:rgba(34,197,94,.08);color:var(--green);}
+.pcustom{display:flex;align-items:center;gap:8px;background:var(--surface2);border:2px solid var(--border);border-radius:12px;padding:11px 14px;margin-bottom:16px;transition:border-color .2s;}
+.pcustom:focus-within{border-color:var(--green);}
+.pcustom span{color:var(--muted);font-size:.88rem;}
+.pcustom input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;flex:1;min-width:0;}
+.qrbox{background:#fff;border-radius:14px;width:170px;height:170px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.qrbox img{width:100%;height:100%;object-fit:contain;}
+.qrph{color:#888;font-size:.72rem;padding:12px;text-align:center;line-height:1.5;}
+.ccbox{background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:13px;margin-bottom:14px;position:relative;}
+.ccl{font-size:.7rem;color:var(--muted);margin-bottom:5px;}
+.cct{font-size:.76rem;word-break:break-all;line-height:1.5;color:var(--text);max-height:58px;overflow:hidden;}
+.ccbtn{position:absolute;top:10px;right:10px;background:var(--accent);color:#0a0a0f;border:none;border-radius:8px;padding:5px 10px;font-size:.7rem;font-weight:700;cursor:pointer;touch-action:manipulation;}
+.ccbtn:active{transform:scale(.9);}
+.pstatus{display:flex;align-items:center;gap:8px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:10px 13px;margin-bottom:14px;font-size:.83rem;}
+.pdot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.apibanner{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:10px 13px;margin-bottom:14px;font-size:.76rem;color:var(--accent);line-height:1.5;}
+
+/* ── AGUARDANDO PAGAMENTO ────────────────────────────────────────────── */
+.aguardando-box{
+  text-align:center;padding:8px 0;
+}
+.aguardando-icon{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(245,158,11,.1);border:2px solid rgba(245,158,11,.4);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;font-size:1.6rem;
+  animation:spin 3s linear infinite;
+}
+@keyframes spin{0%{border-color:rgba(245,158,11,.4) rgba(245,158,11,.1) rgba(245,158,11,.1) rgba(245,158,11,.1)}25%{border-color:rgba(245,158,11,.1) rgba(245,158,11,.4) rgba(245,158,11,.1) rgba(245,158,11,.1)}50%{border-color:rgba(245,158,11,.1) rgba(245,158,11,.1) rgba(245,158,11,.4) rgba(245,158,11,.1)}75%{border-color:rgba(245,158,11,.1) rgba(245,158,11,.1) rgba(245,158,11,.1) rgba(245,158,11,.4)}}
+.aguardando-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:6px;color:var(--accent);}
+.aguardando-sub{font-size:.83rem;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+.timer-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);
+  border-radius:100px;padding:6px 14px;margin-bottom:18px;
+  font-size:.82rem;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;
+}
+.info-steps{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:14px;padding:14px;margin-bottom:18px;text-align:left;
+}
+.info-step-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:6px 0;border-bottom:1px solid var(--border);font-size:.82rem;
+}
+.info-step-item:last-child{border-bottom:none;}
+.info-step-num{
+  width:20px;height:20px;border-radius:50%;background:var(--accent);
+  color:#0a0a0f;font-family:'Syne',sans-serif;font-weight:700;font-size:.68rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+}
+.info-step-txt{color:var(--muted);line-height:1.5;}
+.info-step-txt strong{color:var(--text);}
+
+/* ── SUPORTE WIDGET (FAB) ────────────────────────────────────────────── */
+.suporte-fab{
+  position:fixed;
+  bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  right:18px;
+  z-index:100;
+  display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+}
+.suporte-btn{
+  width:52px;height:52px;border-radius:50%;
+  background:var(--wa);border:none;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 4px 20px rgba(37,211,102,.35);
+  touch-action:manipulation;transition:all .2s;
+  font-size:1.4rem;
+}
+.suporte-btn:active{transform:scale(.9);}
+.suporte-tooltip{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:6px 12px;
+  font-size:.75rem;color:var(--text);white-space:nowrap;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);
+  animation:fu .2s ease;
+}
+
+/* ── SUPORTE MODAL ───────────────────────────────────────────────────── */
+.suporte-modal .md{max-width:420px;}
+.suporte-hero{
+  background:linear-gradient(135deg,rgba(37,211,102,.12),rgba(37,211,102,.04));
+  border:1px solid rgba(37,211,102,.2);
+  border-radius:16px;padding:18px;margin-bottom:20px;
+  display:flex;align-items:center;gap:14px;
+}
+.suporte-icon-big{
+  width:52px;height:52px;border-radius:14px;background:var(--wa);
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;
+}
+.suporte-hero-text h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:3px;}
+.suporte-hero-text p{font-size:.78rem;color:var(--muted);line-height:1.4;}
+.suporte-options{display:grid;gap:10px;margin-bottom:16px;}
+.suporte-option{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:14px;padding:14px;cursor:pointer;
+  transition:all .2s;text-decoration:none;color:var(--text);
+  touch-action:manipulation;
+}
+.suporte-option:active{background:rgba(37,211,102,.06);border-color:rgba(37,211,102,.3);}
+.suporte-opt-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+}
+.suporte-opt-title{font-weight:600;font-size:.9rem;margin-bottom:2px;}
+.suporte-opt-sub{font-size:.73rem;color:var(--muted);}
+.suporte-status{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.15);
+  border-radius:10px;padding:10px 14px;font-size:.78rem;color:var(--muted);
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+
+/* ── DASHBOARD ───────────────────────────────────────────────────────── */
+.dmd{border-radius:24px 24px 0 0;max-height:92vh;max-width:100%;}
+.dtabs{display:flex;gap:7px;margin-bottom:18px;overflow-x:auto;padding-bottom:2px;}
+.dtabs::-webkit-scrollbar{display:none;}
+.dtab{padding:8px 16px;border-radius:100px;font-size:.8rem;font-weight:600;border:1px solid var(--border);background:var(--surface2);cursor:pointer;white-space:nowrap;color:var(--muted);flex-shrink:0;touch-action:manipulation;}
+.dtab.active{background:var(--accent);border-color:var(--accent);color:#0a0a0f;}
+.dc{display:none;}
+.dc.active{display:block;animation:fu .2s ease;}
+.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.stc{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px;text-align:center;}
+.stv{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;}
+.stl{font-size:.67rem;color:var(--muted);margin-top:3px;}
+
+/* PEDIDOS */
+.pi{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.pdot2{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.pinfo{flex:1;min-width:0;}
+.pnum{font-weight:500;font-size:.88rem;}
+.pmeta{font-size:.7rem;color:var(--muted);margin-top:3px;}
+.pval{font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;color:var(--green);flex-shrink:0;}
+.edash{text-align:center;color:var(--muted);padding:36px 16px;font-size:.88rem;}
+.p-status-badge{
+  display:inline-block;padding:2px 8px;border-radius:100px;font-size:.65rem;font-weight:700;margin-top:3px;
+}
+.ps-pend{background:rgba(245,158,11,.15);color:var(--accent);}
+.ps-ok  {background:rgba(34,197,94,.15);color:var(--green);}
+
+/* PAGAMENTOS PENDENTES */
+.pend-item{
+  background:var(--surface2);border:1px solid rgba(245,158,11,.25);
+  border-radius:12px;padding:14px;margin-bottom:8px;
+}
+.pend-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.pend-info .pn{font-weight:600;font-size:.9rem;}
+.pend-info .pm{font-size:.72rem;color:var(--muted);margin-top:3px;}
+.pend-valor{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--accent);}
+.pend-actions{display:flex;gap:8px;}
+.btn-aprovar{
+  flex:1;background:var(--green);color:#0a1a0a;border:none;
+  border-radius:10px;padding:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;
+  cursor:pointer;touch-action:manipulation;
+}
+.btn-aprovar:active{background:#16a34a;transform:scale(.96);}
+.btn-rejeitar{
+  background:rgba(239,68,68,.12);color:var(--claro);border:1px solid rgba(239,68,68,.2);
+  border-radius:10px;padding:10px 14px;font-weight:700;font-size:.82rem;
+  cursor:pointer;touch-action:manipulation;
+}
+.btn-rejeitar:active{background:rgba(239,68,68,.2);}
+.empty-pend{text-align:center;color:var(--muted);padding:30px 16px;font-size:.88rem;}
+
+/* EDITOR PACOTES */
+.op-tabs{display:flex;gap:8px;margin-bottom:18px;}
+.op-tab{flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid var(--border);background:var(--surface2);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;color:var(--muted);transition:all .2s;touch-action:manipulation;}
+.op-tab[data-op="claro"].active{border-color:var(--claro);color:var(--claro);background:rgba(239,68,68,.08);}
+.op-tab[data-op="tim"].active{border-color:var(--tim);color:var(--tim);background:rgba(59,130,246,.08);}
+.op-tab[data-op="vivo"].active{border-color:var(--vivo);color:var(--vivo);background:rgba(139,92,246,.08);}
+.op-editor{display:none;}
+.op-editor.active{display:block;animation:fu .2s ease;}
+.pkg-item{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.pkg-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;}
+.pkg-field{flex:1;min-width:0;}
+.pkg-label{font-size:.7rem;color:var(--muted);margin-bottom:4px;font-weight:500;}
+.pkg-input{width:100%;background:var(--surface);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:9px 11px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+.pkg-input:focus{border-color:var(--accent);}
+.pkg-row2{display:flex;gap:8px;align-items:center;}
+.pkg-row2 .pkg-field{flex:1;}
+.badge-sel{background:var(--surface);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:9px 11px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;cursor:pointer;width:100%;}
+.pkg-price-wrap{display:flex;align-items:center;gap:5px;background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:9px 11px;transition:border-color .2s;}
+.pkg-price-wrap:focus-within{border-color:var(--green);}
+.pkg-price-wrap span{color:var(--muted);font-size:.85rem;}
+.pkg-price-wrap input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;width:60px;text-align:right;}
+.pkg-del{background:rgba(239,68,68,.1);color:var(--claro);border:none;border-radius:8px;padding:6px 10px;font-size:.75rem;cursor:pointer;touch-action:manipulation;align-self:flex-end;}
+.pkg-del:active{background:rgba(239,68,68,.2);}
+.btn-add-pkg{width:100%;background:transparent;border:2px dashed var(--border);color:var(--muted);border-radius:12px;padding:12px;font-family:'DM Sans',sans-serif;font-size:.85rem;cursor:pointer;margin-top:4px;touch-action:manipulation;}
+.btn-save{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;margin-top:14px;touch-action:manipulation;}
+.btn-save:active{background:#d97706;transform:scale(.98);}
+.btn-save-g{width:100%;background:var(--green);color:#0a1a0a;border:none;border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;margin-top:14px;touch-action:manipulation;}
+.btn-save-g:active{background:#16a34a;transform:scale(.98);}
+
+/* CONFIG */
+.cs{margin-bottom:17px;}
+.cl-lbl{font-size:.76rem;color:var(--muted);margin-bottom:5px;font-weight:500;}
+.ci{width:100%;background:var(--surface2);border:2px solid var(--border);color:var(--text);border-radius:12px;padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+.ci:focus{border-color:var(--accent);}
+.csel{width:100%;background:var(--surface2);border:2px solid var(--border);color:var(--text);border-radius:12px;padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;cursor:pointer;appearance:none;}
+.infbox{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:12px;padding:13px;margin-bottom:4px;}
+.infbox h4{font-size:.76rem;color:var(--accent);font-weight:600;margin-bottom:5px;}
+.infbox p{font-size:.73rem;color:var(--muted);line-height:1.6;}
+
+/* CHIPS */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-size:.68rem;font-weight:600;}
+.chip-claro{background:rgba(239,68,68,.15);color:var(--claro);}
+.chip-tim{background:rgba(59,130,246,.15);color:var(--tim);}
+.chip-vivo{background:rgba(139,92,246,.15);color:var(--vivo);}
+
+/* ADMIN BTN */
+.abtn{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:18px;background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:9px 15px;color:var(--muted);font-size:.73rem;cursor:pointer;z-index:50;display:none;touch-action:manipulation;}
+
+/* MOBILE */
+@media(max-width:400px){
+  .ops{grid-template-columns:1fr;gap:10px;}
+  .opc{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;}
+  .ol{margin:0;flex-shrink:0;width:46px;height:46px;}
+  .vals{grid-template-columns:repeat(2,1fr);}
+  .dstats{grid-template-columns:repeat(2,1fr);}
+  .stc:last-child{grid-column:span 2;}
+  main{padding-top:20px;}
+  .op-tabs{gap:6px;}
+  .op-tab{font-size:.75rem;padding:8px 6px;}
+}
+@media(min-width:600px){
+  .md,.dmd{border-radius:24px;max-width:460px;margin:auto;}
+  .dmd{max-width:640px;}
+  .mo{align-items:center;}
+}
+</style>
+</head>
+<body>
+<div class="gb gb1"></div>
+<div class="gb gb2"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">DP <span>Recargas</span></div>
+  <div class="hright">
+    <div class="saldo-badge"><span class="sv" id="saldo-display">R$ 0,00</span></div>
+    <button class="btn-pix" onclick="openPix()">＋ Pix</button>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Recarregue agora ⚡</h1>
+    <p>Rápido, seguro e sem complicação</p>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="step1"><div class="sn">1</div><div class="sl">Operadora</div></div>
+    <div class="step" id="step2"><div class="sn">2</div><div class="sl">Pacote</div></div>
+    <div class="step" id="step3"><div class="sn">3</div><div class="sl">Número</div></div>
+  </div>
+
+  <!-- STEP 1: OPERADORA -->
+  <div class="panel active" id="panel1">
+    <div class="pt">Qual operadora?</div>
+    <div class="ps">Selecione a operadora do celular</div>
+    <div class="ops">
+      <div class="opc" data-op="claro" onclick="selOp(this)">
+        <div class="ol claro">CL</div>
+        <div><div class="on">Claro</div><div class="od">Pré &amp; Controle</div></div>
+      </div>
+      <div class="opc" data-op="tim" onclick="selOp(this)">
+        <div class="ol tim">TIM</div>
+        <div><div class="on">TIM</div><div class="od">Pré &amp; Controle</div></div>
+      </div>
+      <div class="opc" data-op="vivo" onclick="selOp(this)">
+        <div class="ol vivo">VV</div>
+        <div><div class="on">Vivo</div><div class="od">Pré &amp; Controle</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: PACOTES -->
+  <div class="panel" id="panel2">
+    <div id="op-header-area"></div>
+    <div class="vals" id="vals-grid"></div>
+    <button class="btn-back" onclick="goTo(1)">← Voltar</button>
+  </div>
+
+  <!-- STEP 3: NÚMERO + CONFIRMAÇÃO -->
+  <div class="panel" id="panel3">
+    <div class="pt">Número do celular</div>
+    <div class="ps">Informe o número que receberá a recarga</div>
+    <div class="pf">
+      <span style="color:var(--muted)">📱</span>
+      <input type="tel" id="ph" placeholder="(00) 00000-0000" maxlength="15" inputmode="numeric" autocomplete="tel" oninput="maskPh(this)" />
+    </div>
+    <div class="rb">
+      <div class="rr"><span class="rl">Operadora</span><span class="rv" id="r-op">—</span></div>
+      <div class="rr"><span class="rl">Pacote</span><span class="rv" id="r-pk">—</span></div>
+      <div class="rr"><span class="rl">Número</span><span class="rv" id="r-nu">—</span></div>
+      <div class="rr rtot"><span class="rl">Total</span><span class="rv" id="r-tot">—</span></div>
+    </div>
+    <button class="btn-pri" id="btn-cmp" onclick="confirmar()" disabled>⚡ Confirmar e Pagar</button>
+    <button class="btn-back" onclick="goTo(2)">← Voltar</button>
+  </div>
+
+  <!-- STEP 4: AGUARDANDO PAGAMENTO -->
+  <div class="panel" id="panel4">
+    <div class="aguardando-box">
+      <div class="aguardando-icon">⏳</div>
+      <div class="aguardando-title">Aguardando Pagamento</div>
+      <div class="aguardando-sub">Realize o pagamento via Pix abaixo.<br>Seu saldo será liberado após confirmação.</div>
+      <div class="timer-badge">⏱ Expira em <span id="timer-count">15:00</span></div>
+    </div>
+    <div class="ccbox" id="ped-ccbox">
+      <div class="ccl">Pix Copia e Cola</div>
+      <div class="cct" id="ped-cct">—</div>
+      <button class="ccbtn" onclick="copiarPixPedido()">Copiar</button>
+    </div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div class="qrbox" id="ped-qrbox"><div class="qrph">Carregando QR Code…</div></div>
+    </div>
+    <div class="info-steps">
+      <div class="info-step-item">
+        <div class="info-step-num">1</div>
+        <div class="info-step-txt">Copie o código Pix acima ou escaneie o QR Code</div>
+      </div>
+      <div class="info-step-item">
+        <div class="info-step-num">2</div>
+        <div class="info-step-txt">Abra seu banco e faça o <strong>Pix Copia e Cola</strong></div>
+      </div>
+      <div class="info-step-item">
+        <div class="info-step-num">3</div>
+        <div class="info-step-txt">Aguarde a <strong>confirmação automática</strong> — geralmente em segundos</div>
+      </div>
+    </div>
+    <button class="btn-grn" onclick="openSuporte()">💬 Pagou mas não liberou? Fale conosco</button>
+    <button class="btn-back" onclick="cancelarPedido()">✕ Cancelar pedido</button>
+  </div>
+
+  <!-- STEP 5: SUCESSO -->
+  <div class="panel" id="panel5">
+    <div class="si">✓</div>
+    <div class="stit">Recarga Enviada!</div>
+    <div class="ssub">Pagamento confirmado e recarga processada</div>
+    <div class="sd">
+      <div class="rr"><span class="rl">Operadora</span><span class="rv" id="s-op">—</span></div>
+      <div class="rr"><span class="rl">Pacote</span><span class="rv" id="s-pk">—</span></div>
+      <div class="rr"><span class="rl">Número</span><span class="rv" id="s-nu">—</span></div>
+      <div class="rr rtot"><span class="rl">Valor Pago</span><span class="rv" id="s-vl">—</span></div>
+    </div>
+    <button class="btn-pri" onclick="nova()">+ Nova Recarga</button>
+  </div>
+</main>
+
+<!-- FAB SUPORTE -->
+<div class="suporte-fab" id="suporte-fab">
+  <div class="suporte-tooltip" id="suporte-tooltip" style="display:none">Precisa de ajuda?</div>
+  <button class="suporte-btn" onclick="openSuporte()" title="Suporte via WhatsApp">💬</button>
+</div>
+
+<!-- ADMIN BTN -->
+<button class="abtn" id="abtn" onclick="openDash()">🔒 Admin</button>
+
+<!-- ══════════ PIX MODAL (adicionar saldo) ══════════════════════════════ -->
+<div class="mo" id="pix-modal" onclick="if(event.target===this)closePix()">
+  <div class="md">
+    <div class="mhandle"></div>
+    <div class="pxs active" id="pxa">
+      <h2>Adicionar Saldo via Pix</h2>
+      <p class="msub">Escolha o valor ou digite um personalizado</p>
+      <div class="pvg" id="pvg"></div>
+      <div class="pcustom">
+        <span>R$</span>
+        <input type="number" id="pcv" placeholder="Outro valor…" min="1" inputmode="numeric" oninput="onCust(this)" />
+      </div>
+      <div id="apibanner" class="apibanner" style="display:none">⚙️ Configure a API Pix no Admin para QR Code automático</div>
+      <button class="btn-grn" id="btn-gerar" onclick="gerarPix()" disabled>Gerar QR Code Pix</button>
+      <button class="btn-cancel" onclick="closePix()">Cancelar</button>
+    </div>
+    <div class="pxs" id="pxb">
+      <h2>Pague via Pix</h2>
+      <p class="msub" id="pxb-sub">Escaneie o QR ou copie o código</p>
+      <div class="pstatus"><div class="pdot"></div><span>Aguardando pagamento…</span></div>
+      <div style="text-align:center">
+        <div class="qrbox" id="qrbox"><div class="qrph">Configure a chave Pix no Admin</div></div>
+      </div>
+      <div class="ccbox">
+        <div class="ccl">Pix Copia e Cola</div>
+        <div class="cct" id="cct">—</div>
+        <button class="ccbtn" onclick="copiarPix()">Copiar</button>
+      </div>
+      <button class="btn-grn" onclick="confirmPagPix()">✅ Já Paguei — Liberar Saldo</button>
+      <button class="btn-cancel" onclick="goPixA()">← Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SUPORTE MODAL ═══════════════════════════════════════════ -->
+<div class="mo suporte-modal" id="suporte-modal" onclick="if(event.target===this)closeSuporte()">
+  <div class="md">
+    <div class="mhandle"></div>
+    <div class="suporte-hero">
+      <div class="suporte-icon-big">💬</div>
+      <div class="suporte-hero-text">
+        <h3>Atendimento DP Recargas</h3>
+        <p>Estamos prontos para te ajudar com qualquer dúvida ou problema</p>
+      </div>
+    </div>
+    <div class="suporte-options">
+      <a id="wa-link-recarga" href="#" class="suporte-option" onclick="abrirWA('recarga')">
+        <div class="suporte-opt-icon" style="background:rgba(37,211,102,.15)">💳</div>
+        <div>
+          <div class="suporte-opt-title">Problema com recarga</div>
+          <div class="suporte-opt-sub">Recarga não chegou ou erro no processo</div>
+        </div>
+        <span style="color:var(--muted);margin-left:auto">→</span>
+      </a>
+      <a id="wa-link-pix" href="#" class="suporte-option" onclick="abrirWA('pix')">
+        <div class="suporte-opt-icon" style="background:rgba(34,197,94,.15)">💰</div>
+        <div>
+          <div class="suporte-opt-title">Problema com Pix / saldo</div>
+          <div class="suporte-opt-sub">Paguei mas saldo não foi liberado</div>
+        </div>
+        <span style="color:var(--muted);margin-left:auto">→</span>
+      </a>
+      <a id="wa-link-outro" href="#" class="suporte-option" onclick="abrirWA('outro')">
+        <div class="suporte-opt-icon" style="background:rgba(245,158,11,.15)">❓</div>
+        <div>
+          <div class="suporte-opt-title">Outra dúvida</div>
+          <div class="suporte-opt-sub">Tire qualquer dúvida com nossa equipe</div>
+        </div>
+        <span style="color:var(--muted);margin-left:auto">→</span>
+      </a>
+    </div>
+    <div class="suporte-status">
+      <div class="status-dot"></div>
+      <span>Atendimento disponível — respondemos em minutos</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DASHBOARD MODAL ═════════════════════════════════════════ -->
+<div class="mo" id="dash-modal" onclick="if(event.target===this)closeDash()">
+  <div class="md dmd">
+    <div class="mhandle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem">🛡️ Painel Admin</h2>
+      <button onclick="closeDash()" style="background:transparent;border:none;color:var(--muted);font-size:1.15rem;cursor:pointer;padding:4px 8px">✕</button>
+    </div>
+    <div class="dtabs">
+      <div class="dtab active" onclick="switchTab('pendentes',this)">🔔 Pendentes</div>
+      <div class="dtab" onclick="switchTab('pedidos',this)">📋 Pedidos</div>
+      <div class="dtab" onclick="switchTab('pacotes',this)">📦 Pacotes</div>
+      <div class="dtab" onclick="switchTab('config',this)">⚙️ Config</div>
+    </div>
+
+    <!-- PENDENTES -->
+    <div class="dc active" id="tab-pendentes">
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:14px">Pagamentos aguardando confirmação manual</p>
+      <div id="pend-list"></div>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div class="dc" id="tab-pedidos">
+      <div class="dstats">
+        <div class="stc"><div class="stv" id="s-tot">0</div><div class="stl">Total</div></div>
+        <div class="stc"><div class="stv" id="s-rec" style="color:var(--green)">R$0</div><div class="stl">Receita</div></div>
+        <div class="stc"><div class="stv" id="s-hj">0</div><div class="stl">Hoje</div></div>
+      </div>
+      <div id="ped-list"></div>
+    </div>
+
+    <!-- PACOTES -->
+    <div class="dc" id="tab-pacotes">
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:16px">Edite nome, valor e descrição por operadora</p>
+      <div class="op-tabs">
+        <div class="op-tab active" data-op="claro" onclick="switchOpTab('claro',this)">Claro</div>
+        <div class="op-tab" data-op="tim" onclick="switchOpTab('tim',this)">TIM</div>
+        <div class="op-tab" data-op="vivo" onclick="switchOpTab('vivo',this)">Vivo</div>
+      </div>
+      <div class="op-editor active" id="editor-claro"></div>
+      <div class="op-editor" id="editor-tim"></div>
+      <div class="op-editor" id="editor-vivo"></div>
+      <button class="btn-save" onclick="salvarPacotes()">💾 Salvar Pacotes</button>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="dc" id="tab-config">
+      <div class="cs">
+        <div class="cl-lbl">Número WhatsApp do Suporte</div>
+        <input type="text" class="ci" id="cfg-wa" placeholder="5511999999999 (com código do país)" />
+        <div style="font-size:.72rem;color:var(--muted);margin-top:5px">Ex: 5511999887766 — sem espaços ou símbolos</div>
+      </div>
+      <div class="cs">
+        <div class="cl-lbl">Provedor da API Pix</div>
+        <select class="csel" id="cfg-prov" onchange="onProv()">
+          <option value="">— Selecione o provedor —</option>
+          <option value="mercadopago">Mercado Pago</option>
+          <option value="pagseguro">PagSeguro</option>
+          <option value="gerencianet">Gerencianet / EFI Bank</option>
+          <option value="manual">Chave manual (sem API)</option>
+        </select>
+      </div>
+      <div id="cfg-fields"></div>
+      <div class="cs">
+        <div class="cl-lbl">Chave Pix</div>
+        <input type="text" class="ci" id="cfg-key" placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" />
+      </div>
+      <div class="cs">
+        <div class="cl-lbl">Nome do beneficiário</div>
+        <input type="text" class="ci" id="cfg-nome" placeholder="Ex: DP Recargas" />
+      </div>
+      <div class="infbox">
+        <h4>ℹ️ Como o pagamento funciona</h4>
+        <p>
+          <strong style="color:var(--text)">Com API:</strong> QR Code e código Pix gerados automaticamente. Após o cliente pagar, o saldo é liberado automaticamente.<br><br>
+          <strong style="color:var(--text)">Sem API (manual):</strong> O cliente paga pelo código gerado. Você aprova o pagamento na aba <em>Pendentes</em> e o saldo é liberado automaticamente.
+        </p>
+      </div>
+      <button class="btn-save-g" onclick="salvarCfg()">💾 Salvar Configurações</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════ DADOS ════════════════════════════════════════════════════════════════
+const PASS = 'admin123';
+
+const DEF_PACOTES = {
+  claro:[
+    {nome:'Básico',   desc:'1 GB • 7 dias',   val:10,  badge:''},
+    {nome:'Essencial',desc:'2 GB • 15 dias',  val:15,  badge:''},
+    {nome:'Turbo',    desc:'3 GB • 30 dias',  val:20,  badge:'Popular'},
+    {nome:'Power',    desc:'5 GB • 30 dias',  val:30,  badge:''},
+    {nome:'Ultra',    desc:'10 GB • 30 dias', val:50,  badge:'Melhor'},
+    {nome:'Max',      desc:'25 GB • 60 dias', val:100, badge:''},
+  ],
+  tim:[
+    {nome:'Básico',   desc:'1 GB • 7 dias',   val:10,  badge:''},
+    {nome:'Beta',     desc:'2 GB • 15 dias',  val:15,  badge:''},
+    {nome:'Pré 30',   desc:'3 GB • 30 dias',  val:20,  badge:'Popular'},
+    {nome:'Plus',     desc:'5 GB • 30 dias',  val:30,  badge:''},
+    {nome:'Top',      desc:'10 GB • 30 dias', val:50,  badge:'Melhor'},
+    {nome:'Infinity', desc:'25 GB • 60 dias', val:100, badge:''},
+  ],
+  vivo:[
+    {nome:'Mini',     desc:'1 GB • 7 dias',   val:10,  badge:''},
+    {nome:'Turbo',    desc:'2 GB • 15 dias',  val:15,  badge:''},
+    {nome:'Mensal',   desc:'3 GB • 30 dias',  val:20,  badge:'Popular'},
+    {nome:'Pro',      desc:'5 GB • 30 dias',  val:30,  badge:''},
+    {nome:'Premium',  desc:'10 GB • 30 dias', val:50,  badge:'Melhor'},
+    {nome:'Platinum', desc:'25 GB • 60 dias', val:100, badge:''},
+  ],
+};
+
+let pacotes   = JSON.parse(localStorage.getItem('pacotes') || 'null') || DEF_PACOTES;
+let pixCfg    = JSON.parse(localStorage.getItem('pixCfg')  || '{}');
+let pedidos   = JSON.parse(localStorage.getItem('pedidos') || '[]');
+let pendentes = JSON.parse(localStorage.getItem('pendentes') || '[]'); // pagamentos aguardando
+let saldo     = parseFloat(localStorage.getItem('saldo') || '0');
+let st        = {op:null, pkg:null};
+let pixVal    = null;
+let timerInt  = null;
+let pendAtual = null; // pedido aguardando pagamento atual
+
+const OP_COLORS = {claro:'#ef4444', tim:'#3b82f6', vivo:'#8b5cf6'};
+const OP_NAMES  = {claro:'Claro', tim:'TIM', vivo:'Vivo'};
+const OP_CODES  = {claro:'CL', tim:'TIM', vivo:'VV'};
+
+// ════ SALDO ═══════════════════════════════════════════════════════════════
+function updSaldo() {
+  document.getElementById('saldo-display').textContent = 'R$ ' + saldo.toFixed(2).replace('.',',');
+  localStorage.setItem('saldo', saldo);
+}
+updSaldo();
+
+// ════ STEPS ════════════════════════════════════════════════════════════════
+function goTo(n) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel'+n).classList.add('active');
+  document.querySelectorAll('.step').forEach((s,i) => {
+    s.classList.remove('active','done');
+    if (i+1 < n) s.classList.add('done');
+    if (i+1 === n) s.classList.add('active');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function selOp(el) {
+  st.op = el.dataset.op;
+  document.querySelectorAll('.opc').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  renderPacotesOp();
+  setTimeout(() => goTo(2), 220);
+}
+
+function renderPacotesOp() {
+  const op = st.op, list = pacotes[op]||[], color = OP_COLORS[op];
+  document.getElementById('op-header-area').innerHTML = `
+    <div class="op-header" style="background:${color}14;border:1px solid ${color}30;margin-bottom:18px">
+      <div class="op-header-icon" style="background:${color}">${OP_CODES[op]}</div>
+      <div><div class="op-header-name">${OP_NAMES[op]}</div><div class="op-header-sub">${list.length} pacotes disponíveis</div></div>
+    </div>`;
+  document.getElementById('vals-grid').innerHTML = list.map((p,i) => `
+    <div class="vc" data-idx="${i}" onclick="selPkg(this)">
+      ${p.badge ? `<div class="vbadge">${p.badge}</div>` : ''}
+      <div class="vp">R$ ${parseFloat(p.val).toFixed(2).replace('.',',')}</div>
+      <div class="vn">${p.nome}</div>
+      <div class="vb">${p.desc}</div>
+    </div>`).join('');
+}
+
+function selPkg(el) {
+  const idx = parseInt(el.dataset.idx);
+  st.pkg = pacotes[st.op][idx];
+  document.querySelectorAll('.vc').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  updResumo();
+  setTimeout(() => goTo(3), 220);
+}
+
+function maskPh(inp) {
+  let v = inp.value.replace(/\D/g,'');
+  if(v.length>11) v=v.slice(0,11);
+  let r='';
+  if(v.length>0) r='('+v.slice(0,2);
+  if(v.length>2) r+=') '+v.slice(2,7);
+  if(v.length>7) r+='-'+v.slice(7,11);
+  inp.value=r;
+  updResumo();
+  document.getElementById('btn-cmp').disabled = v.length<10;
+}
+
+function updResumo() {
+  const ph = document.getElementById('ph').value;
+  document.getElementById('r-op').textContent  = st.op  ? OP_NAMES[st.op] : '—';
+  document.getElementById('r-pk').textContent  = st.pkg ? `${st.pkg.nome} — ${st.pkg.desc}` : '—';
+  document.getElementById('r-nu').textContent  = ph || '—';
+  document.getElementById('r-tot').textContent = st.pkg ? `R$ ${parseFloat(st.pkg.val).toFixed(2).replace('.',',')}` : '—';
+}
+
+// ════ CONFIRMAR → GERA PEDIDO PENDENTE + EXIBE PIX ════════════════════════
+async function confirmar() {
+  const ph = document.getElementById('ph').value;
+  if (!ph || ph.replace(/\D/g,'').length < 10) { toast('⚠️ Informe o número corretamente'); return; }
+
+  const btn = document.getElementById('btn-cmp');
+  btn.textContent = '⏳ Gerando cobrança…'; btn.disabled = true;
+
+  const cfg = pixCfg;
+  const valor = parseFloat(st.pkg.val);
+  let code = null, qrSrc = null;
+
+  // Gerar cobrança Pix
+  try {
+    if (cfg.provider==='mercadopago' && cfg.apiToken) {
+      const r = await fetch('https://api.mercadopago.com/v1/payments', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiToken,'X-Idempotency-Key':'ped-'+Date.now()},
+        body:JSON.stringify({transaction_amount:valor,description:`Recarga ${OP_NAMES[st.op]} ${st.pkg.nome}`,payment_method_id:'pix',payer:{email:cfg.email||'cliente@dp.com'}})
+      });
+      const d = await r.json();
+      code  = d?.point_of_interaction?.transaction_data?.qr_code;
+      const b64 = d?.point_of_interaction?.transaction_data?.qr_code_base64;
+      if (b64) qrSrc = 'data:image/png;base64,'+b64;
+    } else if (cfg.provider==='gerencianet' && cfg.apiToken) {
+      const r = await fetch('https://pix.api.efipay.com.br/v2/cob',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiToken},
+        body:JSON.stringify({calendario:{expiracao:900},valor:{original:valor.toFixed(2)},chave:cfg.pixKey,solicitacaoPagador:`Recarga ${OP_NAMES[st.op]} ${st.pkg.nome}`})
+      });
+      const d = await r.json();
+      if(d?.txid){
+        const q = await fetch(`https://pix.api.efipay.com.br/v2/cob/${d.txid}/qrcode`,{headers:{'Authorization':'Bearer '+cfg.apiToken}});
+        const qd = await q.json();
+        code  = qd?.pixCopiaECola;
+        if(qd?.imagemQrcode) qrSrc='data:image/png;base64,'+qd.imagemQrcode;
+      }
+    } else if (cfg.provider==='pagseguro' && cfg.apiToken) {
+      const r = await fetch('https://api.pagseguro.com/orders',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiToken},
+        body:JSON.stringify({reference_id:'dp-'+Date.now(),customer:{name:'Cliente',email:cfg.email||'c@dp.com'},items:[{reference_id:'rec',name:`Recarga ${st.pkg.nome}`,quantity:1,unit_amount:Math.round(valor*100)}],qr_codes:[{amount:{value:Math.round(valor*100)}}]})
+      });
+      const d = await r.json();
+      code  = d?.qr_codes?.[0]?.text;
+      qrSrc = d?.qr_codes?.[0]?.links?.find(l=>l.media==='image/png')?.href||null;
+    }
+  } catch(e){ console.warn('API Pix:', e); }
+
+  // Fallback manual
+  if (!code && cfg.pixKey) {
+    code = gerarEMV(cfg.pixKey, cfg.nome||'DP RECARGAS', valor);
+  }
+
+  // Criar pedido pendente
+  pendAtual = {
+    id: 'pd-' + Date.now(),
+    op: st.op, opNome: OP_NAMES[st.op],
+    telefone: ph,
+    pacote: st.pkg.nome,
+    desc: st.pkg.desc,
+    valor: valor,
+    pixCode: code || '',
+    status: 'pendente',
+    data: new Date().toLocaleString('pt-BR'),
+  };
+  pendentes.unshift(pendAtual);
+  localStorage.setItem('pendentes', JSON.stringify(pendentes));
+
+  // Mostrar na tela
+  document.getElementById('ped-cct').textContent = code || 'Configure a chave Pix no Admin';
+  const qUrl = qrSrc || (code ? `https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(code)}` : null);
+  document.getElementById('ped-qrbox').innerHTML = qUrl
+    ? `<img src="${qUrl}" alt="QR Pix" />`
+    : `<div class="qrph">Configure a chave Pix no Admin → Config</div>`;
+
+  btn.textContent = '⚡ Confirmar e Pagar'; btn.disabled = false;
+  iniciarTimer(15 * 60);
+  goTo(4);
+}
+
+// ════ TIMER ════════════════════════════════════════════════════════════════
+function iniciarTimer(sec) {
+  clearInterval(timerInt);
+  let remaining = sec;
+  const el = document.getElementById('timer-count');
+  timerInt = setInterval(() => {
+    remaining--;
+    const m = Math.floor(remaining/60).toString().padStart(2,'0');
+    const s = (remaining%60).toString().padStart(2,'0');
+    el.textContent = `${m}:${s}`;
+    if (remaining <= 0) {
+      clearInterval(timerInt);
+      toast('⚠️ Tempo expirado. Gere um novo pedido.');
+      cancelarPedido();
+    }
+  }, 1000);
+}
+
+function cancelarPedido() {
+  clearInterval(timerInt);
+  // Remover dos pendentes
+  if (pendAtual) {
+    pendentes = pendentes.filter(p => p.id !== pendAtual.id);
+    localStorage.setItem('pendentes', JSON.stringify(pendentes));
+    pendAtual = null;
+  }
+  nova();
+}
+
+function copiarPixPedido() {
+  const txt = document.getElementById('ped-cct').textContent;
+  const copy=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);};
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(copy); else copy();
+  toast('✅ Código copiado!');
+  const b=document.querySelector('.ccbtn'); b.textContent='Copiado!';
+  setTimeout(()=>b.textContent='Copiar',2000);
+}
+
+// ════ SUPORTE ══════════════════════════════════════════════════════════════
+function openSuporte() { document.getElementById('suporte-modal').classList.add('open'); }
+function closeSuporte(){ document.getElementById('suporte-modal').classList.remove('open'); }
+
+function abrirWA(tipo) {
+  event.preventDefault();
+  const waNum = (pixCfg.waNumber||'').replace(/\D/g,'');
+  if (!waNum) { toast('⚠️ Número WhatsApp não configurado no Admin'); return; }
+  const msgs = {
+    recarga: `Olá! Realizei uma recarga na DP Recargas mas não chegou. Preciso de ajuda.`,
+    pix:     `Olá! Realizei o pagamento via Pix na DP Recargas mas meu saldo não foi liberado. Preciso de suporte.`,
+    outro:   `Olá! Preciso de ajuda na DP Recargas.`,
+  };
+  const msg = encodeURIComponent(msgs[tipo]||msgs.outro);
+  window.open(`https://wa.me/${waNum}?text=${msg}`, '_blank');
+  closeSuporte();
+}
+
+// Tooltip FAB
+setTimeout(()=>{
+  const tt = document.getElementById('suporte-tooltip');
+  tt.style.display='block';
+  setTimeout(()=>{ tt.style.opacity='0'; tt.style.transition='opacity .5s'; setTimeout(()=>{ tt.style.display='none'; tt.style.opacity='1'; },500); }, 4000);
+}, 3000);
+
+// ════ NOVA RECARGA ═════════════════════════════════════════════════════════
+function nova() {
+  clearInterval(timerInt);
+  pendAtual = null;
+  st = {op:null, pkg:null};
+  document.getElementById('ph').value = '';
+  document.querySelectorAll('.opc,.vc').forEach(c=>c.classList.remove('sel'));
+  goTo(1);
+}
+
+// ════ PIX MODAL (adicionar saldo) ═════════════════════════════════════════
+function openPix() {
+  const hasCfg = pixCfg.provider && pixCfg.provider!=='manual' && pixCfg.apiToken;
+  document.getElementById('apibanner').style.display = hasCfg ? 'none' : 'block';
+  goPixStep('a');
+  document.getElementById('pix-modal').classList.add('open');
+}
+function closePix() {
+  document.getElementById('pix-modal').classList.remove('open');
+  pixVal=null;
+  document.querySelectorAll('.pv').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('pcv').value='';
+  checkPixBtn();
+}
+function goPixStep(s){ document.querySelectorAll('.pxs').forEach(e=>e.classList.remove('active')); document.getElementById('px'+s).classList.add('active'); }
+function goPixA(){ goPixStep('a'); }
+function selPv(el){ document.querySelectorAll('.pv').forEach(e=>e.classList.remove('sel')); el.classList.add('sel'); pixVal=parseInt(el.dataset.v); document.getElementById('pcv').value=''; checkPixBtn(); }
+function onCust(inp){ const v=parseFloat(inp.value); pixVal=v>0?v:null; document.querySelectorAll('.pv').forEach(e=>e.classList.remove('sel')); checkPixBtn(); }
+function checkPixBtn(){ document.getElementById('btn-gerar').disabled=!pixVal||pixVal<=0; }
+(function(){ document.getElementById('pvg').innerHTML=[20,50,100,150,200,500].map(v=>`<div class="pv" data-v="${v}" onclick="selPv(this)">R$ ${v}</div>`).join(''); })();
+
+async function gerarPix() {
+  const btn=document.getElementById('btn-gerar');
+  btn.textContent='⏳ Gerando…'; btn.disabled=true;
+  document.getElementById('pxb-sub').textContent=`Valor: R$ ${pixVal.toFixed(2).replace('.',',')}`;
+  const cfg=pixCfg; let code=null,qrSrc=null;
+  try {
+    if(cfg.provider==='mercadopago'&&cfg.apiToken){
+      const r=await fetch('https://api.mercadopago.com/v1/payments',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiToken,'X-Idempotency-Key':'px-'+Date.now()},body:JSON.stringify({transaction_amount:pixVal,description:'Saldo DP Recargas',payment_method_id:'pix',payer:{email:cfg.email||'c@dp.com'}})});
+      const d=await r.json(); code=d?.point_of_interaction?.transaction_data?.qr_code; const b=d?.point_of_interaction?.transaction_data?.qr_code_base64; if(b) qrSrc='data:image/png;base64,'+b;
+    } else if(cfg.provider==='gerencianet'&&cfg.apiToken){
+      const r=await fetch('https://pix.api.efipay.com.br/v2/cob',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiToken},body:JSON.stringify({calendario:{expiracao:3600},valor:{original:pixVal.toFixed(2)},chave:cfg.pixKey,solicitacaoPagador:'Saldo DP Recargas'})});
+      const d=await r.json(); if(d?.txid){const q=await fetch(`https://pix.api.efipay.com.br/v2/cob/${d.txid}/qrcode`,{headers:{'Authorization':'Bearer '+cfg.apiToken}});const qd=await q.json();code=qd?.pixCopiaECola;if(qd?.imagemQrcode)qrSrc='data:image/png;base64,'+qd.imagemQrcode;}
+    } else if(cfg.provider==='pagseguro'&&cfg.apiToken){
+      const r=await fetch('https://api.pagseguro.com/orders',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiToken},body:JSON.stringify({reference_id:'s-'+Date.now(),customer:{name:'Cliente',email:cfg.email||'c@dp.com'},items:[{reference_id:'s',name:'Saldo',quantity:1,unit_amount:Math.round(pixVal*100)}],qr_codes:[{amount:{value:Math.round(pixVal*100)}}]})});
+      const d=await r.json(); code=d?.qr_codes?.[0]?.text; qrSrc=d?.qr_codes?.[0]?.links?.find(l=>l.media==='image/png')?.href||null;
+    }
+  } catch(e){console.warn('API Pix:',e);}
+  if(!code&&cfg.pixKey) code=gerarEMV(cfg.pixKey,cfg.nome||'DP RECARGAS',pixVal);
+  if(code){document.getElementById('cct').textContent=code;document.getElementById('qrbox').innerHTML=`<img src="${qrSrc||`https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(code)}`}" alt="QR" />`;}
+  else{document.getElementById('cct').textContent=cfg.pixKey||'Configure a chave Pix no Admin';document.getElementById('qrbox').innerHTML=`<div class="qrph">Configure no Admin → Config</div>`;}
+  btn.textContent='Gerar QR Code Pix'; btn.disabled=false;
+  goPixStep('b');
+}
+
+function copiarPix(){
+  const txt=document.getElementById('cct').textContent;
+  const copy=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(copy);else copy();
+  toast('✅ Código copiado!');
+  const b=document.querySelector('#pxb .ccbtn');b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar',2000);
+}
+
+// SALDO SÓ LIBERADO APÓS CLICAR "JÁ PAGUEI" — admin depois confirma/reverte
+function confirmPagPix(){
+  if(!pixVal)return;
+  saldo+=pixVal; updSaldo(); closePix();
+  toast(`✅ R$ ${pixVal.toFixed(2).replace('.',',')} adicionados ao saldo!`);
+}
+
+// ════ PIX HELPERS ══════════════════════════════════════════════════════════
+function gerarEMV(chave,nome,valor){
+  const f=(id,v)=>{const l=v.length.toString().padStart(2,'0');return id+l+v;};
+  const s=f('00','01')+f('26',f('00','BR.GOV.BCB.PIX')+f('01',chave))+f('52','0000')+f('53','986')+f('54',valor.toFixed(2))+f('58','BR')+f('59',nome.substring(0,25))+f('60','BRASIL')+f('62',f('05','***'))+'6304';
+  return s+crc16(s);
+}
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);}return(c&0xFFFF).toString(16).toUpperCase().padStart(4,'0');}
+
+// ════ DASHBOARD ════════════════════════════════════════════════════════════
+function openDash(){
+  const p=prompt('🔒 Senha:'); if(p!==PASS){toast('❌ Senha incorreta');return;}
+  renderPendentes(); renderDash(); renderEditores(); loadCfg();
+  document.getElementById('dash-modal').classList.add('open');
+}
+function closeDash(){ document.getElementById('dash-modal').classList.remove('open'); }
+function switchTab(name,el){
+  document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.dc').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ════ PENDENTES — APROVAÇÃO MANUAL ═════════════════════════════════════════
+function renderPendentes(){
+  pendentes=JSON.parse(localStorage.getItem('pendentes')||'[]');
+  const ativos=pendentes.filter(p=>p.status==='pendente');
+  const l=document.getElementById('pend-list');
+  if(!ativos.length){l.innerHTML='<div class="empty-pend">✅ Nenhum pagamento pendente</div>';return;}
+  l.innerHTML=ativos.map(p=>`
+    <div class="pend-item" id="pend-${p.id}">
+      <div class="pend-header">
+        <div class="pend-info">
+          <div class="pn">📱 ${p.telefone}</div>
+          <div class="pm">
+            <span class="chip chip-${p.op}">${p.opNome}</span>
+            <span style="font-size:.72rem;color:var(--text);margin-left:4px">${p.pacote}</span>
+            <br>${p.data}
+          </div>
+        </div>
+        <div class="pend-valor">R$ ${p.valor.toFixed(2).replace('.',',')}</div>
+      </div>
+      <div class="pend-actions">
+        <button class="btn-aprovar" onclick="aprovarPagamento('${p.id}')">✅ Confirmar Pagamento</button>
+        <button class="btn-rejeitar" onclick="rejeitarPagamento('${p.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function aprovarPagamento(id){
+  const idx=pendentes.findIndex(p=>p.id===id);
+  if(idx<=-1)return;
+  const p=pendentes[idx];
+  p.status='aprovado';
+  localStorage.setItem('pendentes',JSON.stringify(pendentes));
+
+  // Salvar como pedido confirmado
+  const pedido={
+    id:p.id, op:p.op, opNome:p.opNome,
+    telefone:p.telefone, pacote:p.pacote, desc:p.desc,
+    valor:p.valor, status:'confirmado', data:p.data,
+  };
+  pedidos.unshift(pedido);
+  localStorage.setItem('pedidos',JSON.stringify(pedidos));
+
+  // Se for o pedido atual do cliente → avançar para sucesso
+  if(pendAtual && pendAtual.id===id){
+    clearInterval(timerInt);
+    document.getElementById('s-op').textContent = p.opNome;
+    document.getElementById('s-pk').textContent = `${p.pacote} — ${p.desc}`;
+    document.getElementById('s-nu').textContent = p.telefone;
+    document.getElementById('s-vl').textContent = `R$ ${p.valor.toFixed(2).replace('.',',')}`;
+    pendAtual=null;
+    goTo(5);
+    closeDash();
+  }
+
+  renderPendentes();
+  toast(`✅ Pagamento de R$ ${p.valor.toFixed(2).replace('.',',')} confirmado!`);
+}
+
+function rejeitarPagamento(id){
+  const idx=pendentes.findIndex(p=>p.id===id);
+  if(idx<=-1)return;
+  pendentes[idx].status='rejeitado';
+  localStorage.setItem('pendentes',JSON.stringify(pendentes));
+  renderPendentes();
+  toast('❌ Pagamento rejeitado');
+}
+
+// ════ PEDIDOS ═════════════════════════════════════════════════════════════
+function renderDash(){
+  pedidos=JSON.parse(localStorage.getItem('pedidos')||'[]');
+  const rec=pedidos.reduce((s,p)=>s+p.valor,0);
+  const hj=new Date().toLocaleDateString('pt-BR');
+  document.getElementById('s-tot').textContent=pedidos.length;
+  document.getElementById('s-rec').textContent='R$'+rec.toFixed(0);
+  document.getElementById('s-hj').textContent=pedidos.filter(p=>p.data.startsWith(hj)).length;
+  const l=document.getElementById('ped-list');
+  l.innerHTML=!pedidos.length
+    ?'<div class="edash">Nenhum pedido confirmado ainda 📭</div>'
+    :pedidos.map(p=>`<div class="pi">
+        <div class="pdot2" style="background:${OP_COLORS[p.op]}"></div>
+        <div class="pinfo">
+          <div class="pnum">📱 ${p.telefone}</div>
+          <div class="pmeta">
+            <span class="chip chip-${p.op}">${p.opNome}</span>
+            <span style="font-size:.72rem;margin-left:4px">${p.pacote||''}</span>
+            &nbsp;${p.data}
+          </div>
+        </div>
+        <div class="pval">R$ ${p.valor.toFixed(2).replace('.',',')}</div>
+      </div>`).join('');
+}
+
+// ════ EDITOR PACOTES ═══════════════════════════════════════════════════════
+function switchOpTab(op,el){
+  document.querySelectorAll('.op-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.op-editor').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('editor-'+op).classList.add('active');
+}
+function renderEditores(){ ['claro','tim','vivo'].forEach(op=>renderEditorOp(op)); }
+function renderEditorOp(op){
+  const list=pacotes[op]||[];
+  document.getElementById('editor-'+op).innerHTML=list.map((p,i)=>`
+    <div class="pkg-item">
+      <div class="pkg-row">
+        <div class="pkg-field">
+          <div class="pkg-label">Nome do pacote</div>
+          <input class="pkg-input" id="pnome-${op}-${i}" type="text" value="${p.nome}" placeholder="Ex: Turbo 30" />
+        </div>
+        <div class="pkg-field" style="max-width:110px">
+          <div class="pkg-label">Valor (R$)</div>
+          <div class="pkg-price-wrap"><span>R$</span><input type="number" id="pval-${op}-${i}" value="${p.val}" min="1" step="0.01" /></div>
+        </div>
+        <button class="pkg-del" onclick="delPkg('${op}',${i})">🗑</button>
+      </div>
+      <div class="pkg-row2">
+        <div class="pkg-field">
+          <div class="pkg-label">Descrição</div>
+          <input class="pkg-input" id="pdesc-${op}-${i}" type="text" value="${p.desc}" placeholder="Ex: 5 GB • 30 dias" />
+        </div>
+        <div class="pkg-field" style="max-width:120px">
+          <div class="pkg-label">Badge</div>
+          <select class="badge-sel" id="pbadge-${op}-${i}">
+            <option value="">Nenhum</option>
+            <option value="Popular" ${p.badge==='Popular'?'selected':''}>Popular</option>
+            <option value="Melhor"  ${p.badge==='Melhor' ?'selected':''}>Melhor</option>
+            <option value="Novo"    ${p.badge==='Novo'   ?'selected':''}>Novo</option>
+            <option value="Promo"   ${p.badge==='Promo'  ?'selected':''}>Promo</option>
+            <option value="Top"     ${p.badge==='Top'    ?'selected':''}>Top</option>
+          </select>
+        </div>
+      </div>
+    </div>`).join('')+
+    `<button class="btn-add-pkg" onclick="addPkg('${op}')">＋ Adicionar pacote ${OP_NAMES[op]}</button>`;
+}
+function addPkg(op){ pacotes[op].push({nome:'Novo Pacote',desc:'— GB • — dias',val:0,badge:''}); renderEditorOp(op); }
+function delPkg(op,idx){
+  if(pacotes[op].length<=1){toast('⚠️ Mínimo de 1 pacote');return;}
+  pacotes[op].splice(idx,1); renderEditorOp(op);
+}
+function salvarPacotes(){
+  ['claro','tim','vivo'].forEach(op=>{
+    const len=pacotes[op].length; const upd=[];
+    for(let i=0;i<len;i++){
+      const ne=document.getElementById(`pnome-${op}-${i}`); if(!ne)continue;
+      upd.push({nome:ne.value.trim(),val:parseFloat(document.getElementById(`pval-${op}-${i}`).value)||0,desc:document.getElementById(`pdesc-${op}-${i}`).value.trim(),badge:document.getElementById(`pbadge-${op}-${i}`).value});
+    }
+    pacotes[op]=upd;
+  });
+  localStorage.setItem('pacotes',JSON.stringify(pacotes));
+  renderEditores();
+  toast('✅ Pacotes salvos!');
+}
+
+// ════ CONFIG ════════════════════════════════════════════════════════════════
+function loadCfg(){
+  const c=pixCfg;
+  if(c.waNumber) document.getElementById('cfg-wa').value=c.waNumber;
+  if(c.provider) document.getElementById('cfg-prov').value=c.provider;
+  if(c.pixKey)   document.getElementById('cfg-key').value=c.pixKey;
+  if(c.nome)     document.getElementById('cfg-nome').value=c.nome;
+  onProv();
+  if(c.apiToken){const e=document.getElementById('cfg-tok');if(e)e.value=c.apiToken;}
+  if(c.email)   {const e=document.getElementById('cfg-email');if(e)e.value=c.email;}
+}
+function onProv(){
+  const prov=document.getElementById('cfg-prov').value;
+  const fields=document.getElementById('cfg-fields');
+  if(!prov||prov==='manual'){fields.innerHTML=`<div style="background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.15);border-radius:12px;padding:13px;margin-bottom:16px;font-size:.76rem;color:var(--green)">✅ Modo manual: você aprova os pagamentos na aba Pendentes.</div>`;return;}
+  const lbs={mercadopago:['Access Token (MP)','https://www.mercadopago.com.br/developers'],pagseguro:['Token API PagSeguro','Disponível no dashboard PagSeguro'],gerencianet:['Access Token EFI','Obtido via OAuth no portal EFI']};
+  const[lb,ph]=lbs[prov]||['Token da API','Consulte a documentação'];
+  fields.innerHTML=`<div class="cs"><div class="cl-lbl">${lb}</div><input type="password" class="ci" id="cfg-tok" placeholder="${ph}" value="${pixCfg.apiToken||''}" /></div><div class="cs"><div class="cl-lbl">E-mail padrão</div><input type="email" class="ci" id="cfg-email" placeholder="cliente@email.com" value="${pixCfg.email||''}" /></div>`;
+}
+function salvarCfg(){
+  const te=document.getElementById('cfg-tok');
+  const ee=document.getElementById('cfg-email');
+  pixCfg={
+    waNumber: document.getElementById('cfg-wa').value.replace(/\D/g,''),
+    provider: document.getElementById('cfg-prov').value,
+    pixKey:   document.getElementById('cfg-key').value.trim(),
+    nome:     document.getElementById('cfg-nome').value.trim(),
+    apiToken: te?te.value.trim():(pixCfg.apiToken||''),
+    email:    ee?ee.value.trim():(pixCfg.email||''),
+  };
+  localStorage.setItem('pixCfg',JSON.stringify(pixCfg));
+  toast('✅ Configurações salvas!');
+}
+
+// ════ TOAST ════════════════════════════════════════════════════════════════
+function toast(msg){
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1c1c28;border:1px solid #2a2a3a;color:#f0f0f8;padding:11px 20px;border-radius:100px;font-size:.86rem;z-index:9999;animation:fu .25s ease;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:88vw;text-align:center;pointer-events:none;`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},2800);
+}
+
+// ════ ADMIN ACCESS ═════════════════════════════════════════════════════════
+if(new URLSearchParams(location.search).get('admin')==='1')
+  document.getElementById('abtn').style.display='block';
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.shiftKey&&e.key==='A') openDash();
+});
+</script>
+</body>
+</html>
